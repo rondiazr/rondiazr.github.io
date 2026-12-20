@@ -4,45 +4,113 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Ronald Diaz Rosales is a Miami-based software engineer specializing in Python backend systems, REST APIs, and systems integrations.">
-    <meta name="theme-color" content="#0b1426">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121d2e" media="(prefers-color-scheme: dark)">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Ronald Diaz Rosales | Software Engineer">
     <meta property="og:description" content="Python backend systems, REST APIs, and integrations across media technology, emergency communications, and web applications.">
     <meta property="og:url" content="https://rondiazr.github.io/">
     <title>Ronald Diaz Rosales | Software Engineer</title>
     <link rel="canonical" href="https://rondiazr.github.io/">
-    <link rel="stylesheet" href="portfolio.css?v=36fa435cd0e3">
+    <script>
+      const systemAppearance = matchMedia('(prefers-color-scheme: dark)');
+      const page = document.documentElement;
+      const appearanceKey = 'portfolio-appearance';
+      const [lightThemeColor, darkThemeColor] = document.querySelectorAll('meta[name="theme-color"]');
+      const themeColors = { light: lightThemeColor.content, dark: darkThemeColor.content };
+      let appearance;
+
+      function setAppearance(value) {
+        page.dataset.theme = value;
+        lightThemeColor.content = themeColors[value];
+        lightThemeColor.media = 'all';
+      }
+
+      try {
+        appearance = localStorage.getItem(appearanceKey);
+      } catch {
+        // The control still works when storage is unavailable.
+      }
+
+      if (appearance === 'light' || appearance === 'dark') {
+        setAppearance(appearance);
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const toggle = document.querySelector('.appearance-toggle');
+
+        function currentAppearance() {
+          return page.dataset.theme || (systemAppearance.matches ? 'dark' : 'light');
+        }
+
+        function updateAppearanceControl() {
+          const isDark = currentAppearance() === 'dark';
+          const label = `Switch to ${isDark ? 'light' : 'dark'} appearance`;
+          toggle.setAttribute('aria-label', label);
+          toggle.title = label;
+
+          toggle.dataset.appearance = isDark ? 'dark' : 'light';
+        }
+
+        toggle.addEventListener('click', () => {
+          setAppearance(currentAppearance() === 'dark' ? 'light' : 'dark');
+          updateAppearanceControl();
+
+          try {
+            localStorage.setItem(appearanceKey, page.dataset.theme);
+          } catch {
+            // Keep the chosen theme for this page visit.
+          }
+        });
+
+        systemAppearance.addEventListener('change', updateAppearanceControl);
+        updateAppearanceControl();
+        toggle.hidden = false;
+      });
+    </script>
+    <link rel="stylesheet" href="portfolio.css?v=vitrum">
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
       <div class="shell header-inner">
-        <a class="brand" href="#top" aria-label="Ronald Diaz Rosales, back to top">
+        <a class="brand" href="#top" aria-label="RDR Ronald Diaz Rosales, back to top">
           <span class="wordmark" aria-hidden="true">RDR</span>
           <span class="brand-name">Ronald Diaz Rosales</span>
         </a>
-        <nav aria-label="Main navigation">
-          <a href="#experience">Experience</a>
-          <a href="#contact">Contact</a>
-        </nav>
+        <div class="header-controls">
+          <nav aria-label="Main navigation">
+            <a href="#experience">Experience</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          <button class="appearance-toggle" type="button" hidden>
+            <span class="icon-moon" aria-hidden="true">☾</span>
+            <span class="icon-sun" aria-hidden="true">☼</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="hero-title">
         <div class="shell hero-inner">
-          <p class="eyebrow hero-location">Software engineer <span aria-hidden="true">·</span> Miami, FL</p>
-          <div class="hero-lockup">
-            <h1 id="hero-title">Ronald Diaz Rosales</h1>
+          <div class="hero-copy">
+            <p class="hero-location">Software engineer <span aria-hidden="true">·</span> Miami, FL</p>
+            <h1 id="hero-title">Ronald Diaz <span>Rosales</span></h1>
             <p class="hero-specialty">Python backend &amp; systems integrations</p>
+            <p class="hero-summary">I build services and APIs that connect platforms, automate production workflows, and help teams make use of their data.</p>
+            <div class="action-links">
+              <a class="button" href="#experience">View experience <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="mailto:rondiazr@icloud.com">Email me</a>
+              <a class="text-link" href="https://www.linkedin.com/in/ronald-diaz-19a457233" rel="me">LinkedIn</a>
+            </div>
           </div>
-          <p class="hero-summary">I build services and APIs that connect platforms, automate production workflows, and help teams make use of their data.</p>
-          <div class="action-links">
-            <a class="button button-gold" href="#experience">View experience</a>
-            <a class="text-link" href="mailto:rondiazr@icloud.com">Email me</a>
-            <a class="text-link" href="https://www.linkedin.com/in/ronald-diaz-19a457233" rel="me">LinkedIn</a>
-          </div>
+          <img class="hero-image" src="assets/vitrum-waterfront.webp"
+            srcset="assets/vitrum-waterfront-640.webp 640w, assets/vitrum-waterfront.webp 1280w"
+            sizes="(max-width: 46rem) 90vw, (max-width: 82rem) 44vw, 35rem"
+            width="1280" height="1024" fetchpriority="high" alt="">
         </div>
       </section>
 
@@ -63,7 +131,7 @@
               <div class="work-body">
                 <p class="work-title">Media asset workflows</p>
                 <p>I developed and tested AI-assisted workflows for describing and transcribing media assets. I investigated inconsistent timecodes, transcription issues, and processing errors that could be retried.</p>
-                <ul class="tags" aria-label="Technologies used">
+                <ul class="tags" role="list" aria-label="Technologies used">
                   <li>Python</li>
                   <li>Google Cloud</li>
                   <li>Cloud storage</li>
@@ -80,7 +148,7 @@
               <div class="work-body">
                 <p class="work-title">Alerting and signage integrations</p>
                 <p>I built middleware that connected Alertus products to partner platforms through APIs and SDKs. I added real-time digital signage updates and used load tests to pinpoint application bottlenecks.</p>
-                <ul class="tags" aria-label="Technologies used">
+                <ul class="tags" role="list" aria-label="Technologies used">
                   <li>Python</li>
                   <li>Flask</li>
                   <li>TypeScript</li>
@@ -99,7 +167,7 @@
               <div class="work-body">
                 <p class="work-title">E-commerce services</p>
                 <p>I built Django applications with Stripe and Authorize.net payment integrations, implemented REST APIs and OAuth 2.0 authentication, and automated data processing and storage with Python and Amazon S3.</p>
-                <ul class="tags" aria-label="Technologies used">
+                <ul class="tags" role="list" aria-label="Technologies used">
                   <li>Django REST Framework</li>
                   <li>PostgreSQL</li>
                   <li>Celery</li>
@@ -117,7 +185,7 @@
               <div class="work-body">
                 <p class="work-title">Web applications, recommendations &amp; spam filtering</p>
                 <p>I built containerized web applications using Node.js, Express, MongoDB, and Docker. I also developed recommendation and spam-filtering features in Python and contributed to testing during development.</p>
-                <ul class="tags" aria-label="Technologies used">
+                <ul class="tags" role="list" aria-label="Technologies used">
                   <li>Node.js</li>
                   <li>Express</li>
                   <li>MongoDB</li>
@@ -163,10 +231,12 @@
             <a class="contact-link" href="mailto:rondiazr@icloud.com">
               <span class="contact-label">Email</span>
               <span class="contact-value">rondiazr@<wbr>icloud.com</span>
+              <span class="contact-arrow" aria-hidden="true">↗</span>
             </a>
             <a class="contact-link" href="https://www.linkedin.com/in/ronald-diaz-19a457233" rel="me">
               <span class="contact-label">LinkedIn</span>
               <span class="contact-value">linkedin.com/in/<wbr>ronald-diaz-19a457233</span>
+              <span class="contact-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
